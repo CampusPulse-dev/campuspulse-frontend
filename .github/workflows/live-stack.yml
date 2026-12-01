@@ -102,7 +102,7 @@ jobs:
           QR_RESULT: ${{ steps.crypto.outcome }}
           LIGHTHOUSE_RESULT: ${{ steps.lighthouse.outcome }}
         run: node scripts/release-report.mjs
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: s6-browser-performance-evidence
