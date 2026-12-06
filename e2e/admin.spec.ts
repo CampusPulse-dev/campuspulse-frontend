@@ -6,12 +6,13 @@ test.skip(
 );
 
 // Demo mode picks the persona from the email prefix (see demoRoleForEmail).
+// Staff land on the admin portal after sign-in; everyone else lands on home.
 async function signIn(page: Page, email: string) {
   await page.goto('/sign-in');
   await page.getByLabel('Student or Personal Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('CampusPulse2026!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/$/, { timeout: 20000 });
+  await expect(page).toHaveURL(/\/(admin)?$/, { timeout: 20000 });
 }
 
 test('signed-out visitors are sent to sign in before anything renders', async ({ page }) => {
