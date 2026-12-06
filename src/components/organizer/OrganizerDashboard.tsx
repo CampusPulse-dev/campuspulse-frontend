@@ -118,6 +118,11 @@ export function OrganizerDashboardView({
           </h2>
           {verification.reviewerNote ? <p>{verification.reviewerNote}</p> : null}
           <p>You can save drafts now. Publishing unlocks once your club is verified.</p>
+          {verification.status === 'MORE_INFO' || verification.status === 'REJECTED' ? (
+            <Link href="/organizer/apply" className={styles.quietLink}>
+              Club owner: send new evidence →
+            </Link>
+          ) : null}
         </section>
       ) : null}
 

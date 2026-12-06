@@ -3,7 +3,17 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BrandLockup } from '@/components/ui/BrandLockup';
 import { usePathname } from 'next/navigation';
-import { House, Ticket, Users, Bell, UserRound, Search, ArrowLeft } from 'lucide-react';
+import {
+  House,
+  Ticket,
+  Users,
+  Bell,
+  UserRound,
+  Search,
+  ArrowLeft,
+  CalendarPlus,
+  ShieldCheck,
+} from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
 import { VerifiedMark } from '@/components/ui/VerifiedMark';
 import { DemoBanner } from './DemoBanner';
@@ -15,6 +25,8 @@ export interface AttendeeShellProps {
   userDisplayName?: string | null;
   isVerifiedStudent?: boolean;
   serverSignedIn?: boolean;
+  /** Platform staff see a shortcut to the admin portal. */
+  isStaff?: boolean;
 }
 export function AttendeeShell({
   children,
@@ -23,6 +35,7 @@ export function AttendeeShell({
   userDisplayName,
   isVerifiedStudent,
   serverSignedIn = false,
+  isStaff = false,
 }: AttendeeShellProps) {
   const pathname = usePathname() ?? '/';
   if (pathname === '/' && !serverSignedIn)
@@ -77,6 +90,20 @@ export function AttendeeShell({
             <Icon icon={Search} />
             Search
           </Link>
+          <Link
+            href="/host"
+            className={[styles.sideNavLink, active('/host') ? styles.sideNavActive : ''].join(' ')}
+            aria-current={active('/host') ? 'page' : undefined}
+          >
+            <Icon icon={CalendarPlus} />
+            <span className={styles.navText}>Host an event</span>
+          </Link>
+          {isStaff ? (
+            <Link href="/admin" className={styles.sideNavLink}>
+              <Icon icon={ShieldCheck} />
+              <span className={styles.navText}>Admin portal</span>
+            </Link>
+          ) : null}
         </nav>
         <div className={styles.sidebarFooter}>
           {userDisplayName ? (

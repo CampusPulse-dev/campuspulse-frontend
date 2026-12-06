@@ -481,6 +481,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/organizers/mine/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-open review of your own club after a rejection or an info request */
+        post: operations["OrganizersController_resubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organizers/{slug}": {
         parameters: {
             query?: never;
@@ -2245,6 +2262,10 @@ export interface components {
             /** @enum {string} */
             verificationStatus: "PENDING" | "IN_REVIEW" | "APPROVED" | "REJECTED" | "INFO_REQUESTED";
             reviewerNote: string | null;
+        };
+        ResubmitOrganizerVerificationBody: {
+            /** Format: uri */
+            evidenceUrl: string;
         };
         SessionResponse: {
             user: {
@@ -4491,6 +4512,30 @@ export interface operations {
         };
         responses: {
             /** @description The new, not-yet-verified club with the caller as OWNER. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizerMembership"];
+                };
+            };
+        };
+    };
+    OrganizersController_resubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResubmitOrganizerVerificationBody"];
+            };
+        };
+        responses: {
+            /** @description The club, now with a fresh pending verification. */
             201: {
                 headers: {
                     [name: string]: unknown;

@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { safeNext } from '@/lib/mode';
 import { useAuth } from '@/lib/auth-context';
+import { isStaff } from '@/lib/admin-access';
 import styles from '../Auth.module.css';
 import { AuthBrandPanel } from '../AuthBrandPanel';
 
@@ -36,10 +37,12 @@ function SignInForm() {
     if (!fields.validateAll(e.currentTarget)) return;
     setIsLoading(true);
     try {
-      await signIn({ email: normalizeEmail(email), password });
+      const me = await signIn({ email: normalizeEmail(email), password });
+      // Staff with no explicit destination land on their queues, not the student feed.
+      const destination = !searchParams.get('next') && isStaff(me.role) ? '/admin' : nextUrl;
       const target = autoRsvp
-        ? `${nextUrl}${nextUrl.includes('?') ? '&' : '?'}autoRsvp=1`
-        : nextUrl;
+        ? `${destination}${destination.includes('?') ? '&' : '?'}autoRsvp=1`
+        : destination;
       router.push(target);
       router.refresh();
     } catch (err) {

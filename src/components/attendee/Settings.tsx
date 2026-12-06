@@ -5,6 +5,7 @@ import { TextField, SelectField, ToggleRow } from '@/components/ui/Field';
 import { ListRow } from '@/components/ui/ListRow';
 import { Section } from '@/components/ui/Section';
 import { useAuth } from '@/lib/auth-context';
+import { isStaff } from '@/lib/admin-access';
 import { CATEGORY_LABELS } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -67,7 +68,15 @@ function SettingsForm() {
         />
         <ListRow icon={Sparkles} title="Edit your persona" href="/onboarding?next=/settings" />
         <ListRow icon={Mic2} title="Creator dashboard" href="/settings/creator" />
-        <ListRow icon={Building2} title="Apply for a club" href="/organizer/apply" />
+        <ListRow
+          icon={Building2}
+          title="Host an event"
+          meta="Apply for your club, or open the clubs you run"
+          href="/host"
+        />
+        {isStaff(user?.role) ? (
+          <ListRow icon={ShieldCheck} title="Admin portal" meta="Staff tools" href="/admin" />
+        ) : null}
       </Section>
       <Section title="Privacy and appearance">
         <SelectField

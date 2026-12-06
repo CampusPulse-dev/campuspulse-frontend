@@ -352,7 +352,9 @@ function toClub(membership: Schemas['OrganizerMembership']): DemoClub {
       ? 'VERIFIED'
       : membership.verificationStatus === 'INFO_REQUESTED'
         ? 'MORE_INFO'
-        : 'PENDING';
+        : membership.verificationStatus === 'REJECTED'
+          ? 'REJECTED'
+          : 'PENDING';
   return {
     organizer: membership.organizer,
     role: membership.role,

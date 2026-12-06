@@ -77,8 +77,13 @@ export function SlaHeader({ overview, now }: { overview: AdminOverview | undefin
           'Nothing waiting for review'
         ) : (
           <>
-            Oldest waiting <strong>{formatWaiting(oldest, now)}</strong>
-            {breached ? `Past the ${overview.slaHours}h SLA` : `SLA ${overview.slaHours}h`}
+            <span>
+              Oldest waiting <strong>{formatWaiting(oldest, now)}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {breached ? `Past the ${overview.slaHours}h SLA` : `SLA ${overview.slaHours}h`}
+            </span>
           </>
         )}
       </span>
@@ -109,7 +114,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <Gate title="Sign in to continue">
         <p>The admin portal is for CampusPulse staff.</p>
-        <Link className={styles.link} href={'/sign-in?next=' + encodeURIComponent('/admin')}>
+        <Link className={styles.link} href={'/sign-in?next=' + encodeURIComponent(pathname)}>
           Sign in →
         </Link>
       </Gate>
