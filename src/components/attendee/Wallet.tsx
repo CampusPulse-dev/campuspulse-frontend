@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { EventCardsSkeleton, Skeleton } from '@/components/ui/Skeleton';
 import feedback from '@/components/ui/Feedback.module.css';
 import { EventCard } from '@/components/events/EventCard';
+import { CancelRsvp } from './CancelRsvp';
 import { AccountGate, PageFrame, ResourceState, styles } from './Shared';
 export function Wallet({ rsvpId }: { rsvpId?: string }) {
   const { user, accessToken, interestedEventIds } = useAuth();
@@ -221,6 +222,9 @@ export function Wallet({ rsvpId }: { rsvpId?: string }) {
               </div>
               <p className={styles.ticketId}>{pass.rsvpId}</p>
               <TextLink href={'/e/' + pass.eventSlug}>Event details</TextLink>
+              {pass.status !== 'CANCELLED' && Date.parse(pass.startsAt) > now ? (
+                <CancelRsvp pass={pass} onCancelled={query.refetch} />
+              ) : null}
             </section>
           ) : !query.isPending && !query.error ? (
             <p>

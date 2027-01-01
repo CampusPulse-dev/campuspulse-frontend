@@ -164,6 +164,27 @@ export async function saveOfflineTicket(params: {
   memory = [...memory.filter((t) => t.rsvpId !== pass.rsvpId), pass];
   return pass;
 }
+/** Records a cancellation on this device, so the pass is not shown as valid offline. */
+export async function markTicketCancelled(rsvpId: string): Promise<void> {
+  const pass = memory.find((t) => t.rsvpId === rsvpId);
+  if (!account || !pass) return;
+  const owner = `${DATA_MODE}:${account}`;
+  const current = generation;
+  const cancelled: OfflineTicketPass = { ...pass, status: 'CANCELLED' };
+  const db = await openDb();
+  if (current !== generation) {
+    db.close();
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction('passes', 'readwrite');
+    tx.objectStore('passes').put({ key: `${owner}:${rsvpId}`, owner, pass: cancelled });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+  if (current === generation) memory = memory.map((t) => (t.rsvpId === rsvpId ? cancelled : t));
+}
 export function buildIcsCalendarContent(event: {
   title: string;
   description: string;
