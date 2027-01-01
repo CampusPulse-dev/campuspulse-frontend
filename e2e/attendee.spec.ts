@@ -69,6 +69,23 @@ test('signed-out public event is rendered in HTML and requires sign-in for RSVP'
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sign in to RSVP', exact: true })).toBeVisible();
 });
+test('an attendee can cancel an RSVP and the pass stops being valid', async ({ page }) => {
+  // The demo event is tonight and cancelling closes once it starts, so it is always noon in Lagos.
+  const lagosDay = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+  await page.clock.setFixedTime(`${lagosDay}T12:00:00+01:00`);
+  await signIn(page);
+  await page.goto('/e/havana-night-sub-field');
+  await page.getByRole('button', { name: 'RSVP — Free', exact: true }).click();
+  await page.getByRole('link', { name: 'Open Offline QR Pass →', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Event entry QR code' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel RSVP', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Cancel your RSVP?' });
+  await dialog.getByRole('button', { name: 'Cancel RSVP', exact: true }).click();
+  await expect(page.getByText('This ticket has been cancelled.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Event entry QR code' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('This ticket has been cancelled.', { exact: false })).toBeVisible();
+});
 test('demo RSVP produces a labelled QR pass that survives a full offline reload', async ({
   page,
   context,

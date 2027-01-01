@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SEED_EVENTS } from './campus-data';
 import {
   clearTicketAccount,
+  getOfflineTicketForEvent,
   loadOfflineTickets,
+  markTicketCancelled,
   saveOfflineTicket,
   setTicketAccount,
 } from './offline-tickets';
@@ -62,6 +64,20 @@ describe('account-scoped offline wallet', () => {
       }),
     ).rejects.toThrow('Account changed');
     expect(await loadOfflineTickets()).toEqual([]);
+  });
+  it('keeps a cancelled pass cancelled after memory resets', async () => {
+    await saveOfflineTicket({
+      accountId: 'account-a',
+      event: SEED_EVENTS[0]!,
+      attendeeName: 'A',
+      isVerifiedStudent: false,
+      rsvp,
+    });
+    await markTicketCancelled(rsvp.id);
+    expect(getOfflineTicketForEvent(rsvp.eventId)).toBeNull();
+    setTicketAccount(null);
+    setTicketAccount('account-a');
+    expect((await loadOfflineTickets())[0]?.status).toBe('CANCELLED');
   });
   it('rejects live ticket creation without a server-issued RSVP', async () => {
     await expect(
