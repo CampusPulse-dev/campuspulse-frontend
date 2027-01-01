@@ -11,6 +11,13 @@ import { useMyClubs } from '@/lib/organizer-data';
 import { OrganizerRoleGate } from './OrganizerGate';
 import styles from './Organizer.module.css';
 
+const STATUS_BADGE = {
+  VERIFIED: 'Verified',
+  PENDING: 'Awaiting verification',
+  MORE_INFO: 'More info requested',
+  REJECTED: 'Not approved',
+} as const;
+
 function Clubs() {
   const mine = useMyClubs();
   if (mine.status === 'loading') return <p role="status">Loading your clubs…</p>;
@@ -56,7 +63,7 @@ function Clubs() {
                       <div className={styles.eventMeta}>
                         <span>{role === 'OWNER' ? 'Owner' : 'Manager'}</span>
                         <Badge variant={verified ? 'success' : 'warning'}>
-                          {verified ? 'Verified' : 'Awaiting verification'}
+                          {STATUS_BADGE[verification.status]}
                         </Badge>
                       </div>
                     </div>
@@ -69,11 +76,11 @@ function Clubs() {
                     <Link href={base} className={styles.linkButton}>
                       Open dashboard
                     </Link>
-                    {verified ? (
-                      <Link href={`${base}/events/new`} className={styles.quietLink}>
-                        <Icon icon={CalendarPlus} size={16} /> New event
-                      </Link>
-                    ) : null}
+                    {/* Unverified clubs can still draft; only publishing waits for review. */}
+                    <Link href={`${base}/events/new`} className={styles.quietLink}>
+                      <Icon icon={CalendarPlus} size={16} />{' '}
+                      {verified ? 'New event' : 'Draft event'}
+                    </Link>
                     {role === 'OWNER' ? (
                       <Link href={`${base}/team`} className={styles.quietLink}>
                         <Icon icon={Users} size={16} /> Team
